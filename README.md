@@ -47,14 +47,16 @@ MicroPython bindings for ECDSA keys basic functionality and x509 cert/csr utilit
 
 `esp32` port:
 
-In `micropython/ports/esp32`
+In `micropython` directory
 
 
 1. Ensure sub modules within micropython have been updated within micropython first:
 
-   `git submodule update --init --recursive`
+   ```console
+   git submodule update --init --recursive`
+   ```
    
-2. make a `mbedtls` dir and then build the firmware:
+3. make a `mbedtls` dir and then build the firmware within `micropython/ports/esp32` directory:
 
 ```console
 ports/esp32: $ make BOARD=ESP32_GENERIC USER_C_MODULES=../../../../<path to user modules>/mpy-mbedtls/micropython.cmake FROZEN_MANIFEST=<absolute path to user modules>/mpy-mbedtls/ports/esp32/manifest.py -j4
