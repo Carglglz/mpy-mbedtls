@@ -80,7 +80,7 @@ git clone https://github.com/Carglglz/mpy-mbedtls.git
 5. Move back into the micropyton repo, specifically the `ports/esp32` folder and make a folder for mbedtls: `mkdir mbedtls`
 6. Build the firmware:
 ```console
-make BOARD=ESP32_GENERIC USER_C_MODULES=/absolute/path/to/mpy-mbedtls/mbedtls/micropython.cmake FROZEN_MANIFEST=/absolute/path/to/mpy-mbedtls/ports/unix/mainfest.py -j4
+make BOARD=ESP32_GENERIC USER_C_MODULES=/absolute/path/to/mpy-mbedtls/mbedtls/micropython.cmake FROZEN_MANIFEST=/absolute/path/to/mpy-mbedtls/ports/esp32/mainfest.py -j4
 ```
 
 ## Flashing the Firmware
