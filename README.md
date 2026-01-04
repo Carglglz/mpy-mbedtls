@@ -75,12 +75,18 @@ git clone https://github.com/micropython/micropython.git
 ```console
 git submodule update --init --recursive
 ```
-4. Within your home directory, clone the mbedtls repository
+4. Move to the `mpy-cross` folder within micropython and re-build:
+
+```console
+make clean
+make -j4
+```
+5. Within your home directory, clone the mbedtls repository
 ```console
 git clone https://github.com/Carglglz/mpy-mbedtls.git
 ```
-5. Move back into the micropyton repo, specifically the `ports/esp32` folder and make a folder for mbedtls: `mkdir mbedtls`
-6. Build the firmware (ensure `cmake` is installed first `sudo apt install cmake -y`):
+6. Move back into the micropyton repo, specifically the `ports/esp32` folder and make a folder for mbedtls: `mkdir mbedtls`
+7. Build the firmware (ensure `cmake` is installed first `sudo apt install cmake -y`):
 ```console
 make BOARD=ESP32_GENERIC USER_C_MODULES=/absolute/path/to/mpy-mbedtls/mbedtls/micropython.cmake FROZEN_MANIFEST=/absolute/path/to/mpy-mbedtls/ports/esp32/mainfest.py -j4
 ```
