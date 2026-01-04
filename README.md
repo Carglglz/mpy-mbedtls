@@ -43,102 +43,57 @@ MicroPython bindings for ECDSA keys basic functionality and x509 cert/csr utilit
 
 
 
-#### Install
+# Pre Requisites
 
-`esp32` port:
+## Ensure `esp-idf` is installed within your environment. 
 
-In `micropython` directory
+To accomplish this, do the following:
 
-
-1. Ensure sub modules within micropython have been updated within micropython first:
-
-   ```console
-   git submodule update --init --recursive`
-   ```
-   
-3. make a `mbedtls` dir and then build the firmware within `micropython/ports/esp32` directory:
+1. 
 
 ```console
-ports/esp32: $ make BOARD=ESP32_GENERIC USER_C_MODULES=../../../../<path to user modules>/mpy-mbedtls/micropython.cmake FROZEN_MANIFEST=<absolute path to user modules>/mpy-mbedtls/ports/esp32/manifest.py -j4
+git clone https://github.com/espressif/esp-idf.git
 ```
 
-Other ports (e.g. `unix`):
+2. Change directories to the repo: `cd esp-idf`
+3. Install using the `install.sh` script: `./install.sh`
+4. Once it's finalized, you can start the environment that runs esp-idf with: `. ./export.sh`
 
-Needs enabling additional options for mbedtls, see `mpy-mbedtls/mbedtls/mbedtls_config.h`
+# Building the Firmware with mbedtls
 
-In `micropython/ports/unix`
+1. Clone the micropython repository:
 
-```
-$ make USER_C_MODULES=../../../<path to user modules>/mpy-mbedtls FROZEN_MANIFEST=../../../<path to user modules>/mpy-mbedtls/ports/unix/manifest.py -j4
-```
-
-#### Run tests
-
-In `micropython/tests`
-
-```
-$ ./run-tests.py ../../<path to user modules>/mpy-mbedtls/tests/test_*.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_mbedtls_ec_curves.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_mbedtls_ec_keyp_der.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_mbedtls_ec_keyp.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_x509_cert_parse.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_ecdsa.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_x509_gen_csr.py
-pass  ../../user_modules/mpy-mbedtls/tests/test_x509_cert_validate.py
-7 tests performed (19 individual testcases)
-7 tests passed
-
+```console
+git clone https://github.com/micropython/micropython.git
 ```
 
-#### Example 
-
-```python
-import ecdsa
-
-keyp = ecdsa.ECKeyp()
-
-print("PRIVATE KEY:")
-print(keyp.pkey.decode())
-
-print("PUBLIC KEY:")
-print(keyp.pubkey.decode())
-
-msg = "hello world"
-
-# Sign
-signature = keyp.sign(msg)
-
-assert isinstance(signature, bytes)
-print("Signature: OK")
-
-# Verify signature
-
-verification = keyp.verify(msg, signature)
-
-assert verification
-print("Verification: OK")
-
-
+2. Change directories to the repo: `cd micropython`
+3. Ensure submodules have been updated:
+```console
+git submodule update --init --recursive
+```
+4. Within your home directory, clone the mbedtls repository
+```console
+git clone https://github.com/Carglglz/mpy-mbedtls.git
+```
+5. Move back into the micropyton repo, specifically the `ports/esp32` folder and make a folder for mbedtls: `mkdir mbedtls`
+6. Build the firmware:
+```console
+make BOARD=ESP32_GENERIC USER_C_MODULES=/absolute/path/to/mpy-mbedtls/mbedtls/micropython.cmake FROZEN_MANIFEST=/absolute/path/to/mpy-mbedtls/ports/unix/mainfest.py -j4
 ```
 
+# Flashing the Firmware
+
+Once the firmware has been built, it'll be located within `micropython/ports/esp32/build-ESP32_GENERIC/`, the `firmware.bin` file is what you'll need.
+
+1. Ensure you have esptool installed on your machine
+2. Plug your ESP32 device into your machine and wipe it:
+```console
+esptool --port /dev/ttyUSB0 erase-flash
 ```
->>> import example
-PRIVATE KEY:
------BEGIN EC PRIVATE KEY-----
-MHcCAQEEIGrK/lMb3BvPEk2LhBmRWj01duluiI/qagOFQaXfGIOAoAoGCCqGSM49
-AwEHoUQDQgAEzKw4gnXWWVfNy2dP6WYzJ4UN/E5DPhyJdUEtYC4j8PvXTnFPdpga
-XXN+n0oofGF/aTfwX3UqNkc+qvUKtkPzKg==
------END EC PRIVATE KEY-----
-
-PUBLIC KEY:
------BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzKw4gnXWWVfNy2dP6WYzJ4UN/E5D
-PhyJdUEtYC4j8PvXTnFPdpgaXXN+n0oofGF/aTfwX3UqNkc+qvUKtkPzKg==
------END PUBLIC KEY-----
-
-Signature: OK
-Verification: OK
+Note: Ensure you're targeting the proper port here
+3. Flash the firmware file to the board:
+```console
+esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0x1000 /path/to/micropython/ports/esp32/build-ESP32_GENERIC/firmware.bin
 ```
-
-
-See other examples in `mpy-mbedtls/tests`
+4. That's it! You should now be able to plug your ESP32 device in and use something like Thonny or Arduino Lab for Micropython to access the console. If you can successfully run: `import mbedtls` without any errors, it's successfully been flashed!
