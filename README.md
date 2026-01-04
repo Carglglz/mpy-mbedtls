@@ -97,3 +97,24 @@ Note: Ensure you're targeting the proper port here
 esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0x1000 /path/to/micropython/ports/esp32/build-ESP32_GENERIC/firmware.bin
 ```
 4. That's it! You should now be able to plug your ESP32 device in and use something like Thonny or Arduino Lab for Micropython to access the console. If you can successfully run: `import mbedtls` without any errors, it's successfully been flashed!
+
+# Examples
+
+Below is an example of how a message can be signed using mbedtls.
+
+```
+import mbedtls
+
+curve = 'secp256r1'
+
+priv_key, pub_key = mbedtls.ec_gen_key(curve)
+
+message = b"Test message to sign"
+
+signature = mbedtls.ec_key_sign(priv_key, message)
+
+# Verify signature, returns True if valid
+result = mbedtls.ec_key_verify(pub_key, message, signature)
+
+print("Signature valid? ", result)
+```
