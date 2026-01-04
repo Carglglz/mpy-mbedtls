@@ -55,7 +55,8 @@ To accomplish this, do the following:
 ```console
 git clone https://github.com/espressif/esp-idf.git
 ```
-
+2. Change version to `v5.5.1` with `git checkout v5.5.1`
+3. Download submodules: `git submodule update --init --recursive`
 2. Change directories to the repo: `cd esp-idf`
 3. Install using the `install.sh` script: `./install.sh`
 4. Once it's finalized, you can start the environment that runs esp-idf with: `. ./export.sh`
