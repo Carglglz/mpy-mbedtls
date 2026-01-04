@@ -42,8 +42,9 @@ MicroPython bindings for ECDSA keys basic functionality and x509 cert/csr utilit
    - Export private/public key to file
 
 
+# Building for ESP32
 
-# Pre Requisites
+## Pre Requisites
 
 ## Ensure `esp-idf` is installed within your environment. 
 
@@ -59,7 +60,7 @@ git clone https://github.com/espressif/esp-idf.git
 3. Install using the `install.sh` script: `./install.sh`
 4. Once it's finalized, you can start the environment that runs esp-idf with: `. ./export.sh`
 
-# Building the Firmware with mbedtls
+## Building the Firmware with mbedtls
 
 1. Clone the micropython repository:
 
@@ -82,7 +83,7 @@ git clone https://github.com/Carglglz/mpy-mbedtls.git
 make BOARD=ESP32_GENERIC USER_C_MODULES=/absolute/path/to/mpy-mbedtls/mbedtls/micropython.cmake FROZEN_MANIFEST=/absolute/path/to/mpy-mbedtls/ports/unix/mainfest.py -j4
 ```
 
-# Flashing the Firmware
+## Flashing the Firmware
 
 Once the firmware has been built, it'll be located within `micropython/ports/esp32/build-ESP32_GENERIC/`, the `firmware.bin` file is what you'll need.
 
@@ -98,7 +99,7 @@ esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0x1000 /path/to/micropytho
 ```
 4. That's it! You should now be able to plug your ESP32 device in and use something like Thonny or Arduino Lab for Micropython to access the console. If you can successfully run: `import mbedtls` without any errors, it's successfully been flashed!
 
-# Examples
+## Examples
 
 Below is an example of how a message can be signed using mbedtls.
 
@@ -118,3 +119,34 @@ result = mbedtls.ec_key_verify(pub_key, message, signature)
 
 print("Signature valid? ", result)
 ```
+
+# Building for Unix
+
+1. Ensure you have the micropython and mbedtls repositories cloned to your machine: 
+
+```console
+git clone https://github.com/micropython/micropython.git
+git clone https://github.com/Carglglz/mpy-mbedtls.git
+```
+2. Navigate to the `extmod` folder and cd into the `mbedtls` folder in the micropython repo.
+3. Add the following definitions in the `mbedtls_config_common.h` file:
+
+```console
+#define MBEDTLS_PK_WRITE_C
+#define MBEDTLS_X509_CREATE_C
+#define MBEDTLS_X509_CSR_WRITE_C
+#define MBEDTLS_PEM_WRITE_C
+#define MBEDTLS_BASE64_C
+#define MBEDTLS_OID_C
+#define MBEDTLS_ASN1_WRITE_C
+```
+
+4. Save the file and navigate to the `ports/unix` folder within the micropython repository.
+5. Build micropython:
+```console
+make USER_C_MODULES=/path/to/mbedtls/repository/mpy-mbedtls FROZEN_MANIFEST=/path/to/mbedtls/repository/mpy-mbedtls/ports/unix/manifest.py -j$(nproc)
+```
+*Note*: If this fails, you may need to navigate to the `mpy-cross` folder within the micropython repo and run: `make clean && make`. Additionally, ensure you have the following packages installed: `build-essential python3 libffi-dev git pkg-config`. If not, you can install with `sudo apt install build-essential python3 libffi-dev git pkg-config -y`.
+
+6. Navigate to the new folder this creates and execute micropython with `./micropython`
+7. You should then be able to run `import mbedtls` with no errors
